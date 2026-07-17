@@ -1,0 +1,18 @@
+package com.github._Frederic20.luminrlibrary.roles.dtos.requests;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class RoleRequest {
+    @NotBlank(message = "Role name is required")
+    private String name;
+
+    private String description;
+}
