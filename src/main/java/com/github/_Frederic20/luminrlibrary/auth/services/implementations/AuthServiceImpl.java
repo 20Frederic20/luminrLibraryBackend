@@ -117,7 +117,7 @@ public class AuthServiceImpl implements AuthService {
         return LoginResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshTokenStr)
-                .user(userMapper.toResponse(user))
+                .email(userMapper.toResponse(user).getEmail())
                 .roles(roleNames)
                 .build();
     }
