@@ -1,12 +1,13 @@
 # Build stage
-FROM gradle:8.5-jdk21 AS build
+FROM gradle:9.5-jdk21 AS build
 WORKDIR /app
+
+# Copie des fichiers de configuration et du code source
 COPY build.gradle.kts settings.gradle.kts ./
-COPY gradle ./gradle
-COPY gradlew ./
-RUN chmod +x gradlew
 COPY src ./src
-RUN ./gradlew clean bootJar --no-daemon -i  # -i pour le mode info/debug
+
+# Utilisation du binaire gradle pré-installé (évite le téléchargement réseau du wrapper)
+RUN gradle clean bootJar --no-daemon
 
 # Runtime stage
 FROM eclipse-temurin:21-jre-alpine
