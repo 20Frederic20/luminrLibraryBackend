@@ -18,7 +18,7 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - '8081:8080'
+      - '8082:8080'
     volumes:
       - .:/app
     env_file:
