@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/authors")
+@RequestMapping("/api/authors")
 @RequiredArgsConstructor
 @Tag(name = "Authors", description = "Endpoints for authors management")
 public class AuthorController {

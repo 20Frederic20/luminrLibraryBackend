@@ -81,7 +81,7 @@ class BorrowControllerIT {
 
     private String obtainAccessToken(String email, String password) throws Exception {
         LoginRequest req = LoginRequest.builder().email(email).password(password).build();
-        MvcResult result = mockMvc.perform(post("/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isOk())
@@ -99,7 +99,7 @@ class BorrowControllerIT {
                 .bookId(book.getId())
                 .build();
 
-        MvcResult borrowResult = mockMvc.perform(post("/borrows")
+        MvcResult borrowResult = mockMvc.perform(post("/api/borrows")
                         .header("Authorization", "Bearer " + userToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(borrowReq)))
@@ -114,7 +114,7 @@ class BorrowControllerIT {
         UUID borrowId = UUID.fromString(wrapper.getId());
 
         // 2. Try to borrow again when availableQuantity is 0 -> BadRequest
-        mockMvc.perform(post("/borrows")
+        mockMvc.perform(post("/api/borrows")
                         .header("Authorization", "Bearer " + userToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(borrowReq)))
@@ -122,13 +122,13 @@ class BorrowControllerIT {
                 .andExpect(jsonPath("$.success").value(false));
 
         // 3. Get My Borrows
-        mockMvc.perform(get("/borrows/my")
+        mockMvc.perform(get("/api/borrows/my")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content[0].id").value(borrowId.toString()));
 
         // 4. Return book
-        mockMvc.perform(post("/borrows/" + borrowId + "/return")
+        mockMvc.perform(post("/api/borrows/" + borrowId + "/return")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
@@ -136,7 +136,7 @@ class BorrowControllerIT {
                 .andExpect(jsonPath("$.data.returnedAt").isNotEmpty());
 
         // 5. Try to return again -> BadRequest
-        mockMvc.perform(post("/borrows/" + borrowId + "/return")
+        mockMvc.perform(post("/api/borrows/" + borrowId + "/return")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isBadRequest());
     }

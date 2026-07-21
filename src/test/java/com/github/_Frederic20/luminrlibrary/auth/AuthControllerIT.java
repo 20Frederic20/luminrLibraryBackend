@@ -50,7 +50,7 @@ class AuthControllerIT {
                 .password("Password123!") // Valid password
                 .build();
 
-        mockMvc.perform(post("/auth/register")
+        mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(registerReq)))
                 .andDo(print())
@@ -64,7 +64,7 @@ class AuthControllerIT {
                 .password("Password123!")
                 .build();
 
-        MvcResult loginResult = mockMvc.perform(post("/auth/login")
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andDo(print())
@@ -81,7 +81,7 @@ class AuthControllerIT {
         String refreshToken = loginResponse.getRefreshToken();
 
         // 3. Get Me
-        mockMvc.perform(get("/auth/me")
+        mockMvc.perform(get("/api/auth/me")
                         .header("Authorization", "Bearer " + accessToken))
                 .andDo(print())
                 .andExpect(status().isOk())
@@ -93,7 +93,7 @@ class AuthControllerIT {
                 .refreshToken(refreshToken)
                 .build();
 
-        MvcResult refreshResult = mockMvc.perform(post("/auth/refresh-token")
+        MvcResult refreshResult = mockMvc.perform(post("/api/auth/refresh-token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(refreshReq)))
                 .andDo(print())
@@ -114,7 +114,7 @@ class AuthControllerIT {
                 .confirmPassword("NewPassword456$")
                 .build();
 
-        mockMvc.perform(put("/auth/change-password")
+        mockMvc.perform(put("/api/auth/change-password")
                         .header("Authorization", "Bearer " + newAccessToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(changeReq)))
@@ -123,14 +123,14 @@ class AuthControllerIT {
                 .andExpect(jsonPath("$.success").value(true));
 
         // 6. Login with old password should fail, and login with new should succeed
-        mockMvc.perform(post("/auth/login")
+        mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andDo(print())
                 .andExpect(status().isUnauthorized());
 
         loginReq.setPassword("NewPassword456$");
-        mockMvc.perform(post("/auth/login")
+        mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andDo(print())
@@ -147,7 +147,7 @@ class AuthControllerIT {
                 .password("Password123!")
                 .build();
 
-        mockMvc.perform(post("/auth/login")
+        mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andExpect(status().isUnauthorized());
@@ -162,7 +162,7 @@ class AuthControllerIT {
                 .email("reset@example.com")
                 .build();
 
-        MvcResult forgotResult = mockMvc.perform(post("/auth/forgot-password")
+        MvcResult forgotResult = mockMvc.perform(post("/api/auth/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(forgotReq)))
                 .andExpect(status().isOk())
@@ -181,7 +181,7 @@ class AuthControllerIT {
                 .confirmPassword("ResetPassword123!")
                 .build();
 
-        mockMvc.perform(post("/auth/reset-password")
+        mockMvc.perform(post("/api/auth/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(resetReq)))
                 .andExpect(status().isOk())
@@ -193,7 +193,7 @@ class AuthControllerIT {
                 .password("ResetPassword123!")
                 .build();
 
-        mockMvc.perform(post("/auth/login")
+        mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andExpect(status().isOk());

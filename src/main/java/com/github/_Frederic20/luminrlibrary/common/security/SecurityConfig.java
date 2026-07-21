@@ -45,28 +45,28 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Public Auth Endpoints
                         .requestMatchers(
-                                "/auth/register",
-                                "/auth/login",
-                                "/auth/forgot-password",
-                                "/auth/reset-password",
-                                "/auth/refresh-token",
-                                "/auth/logout"
+                                "/api/auth/register",
+                                "/api/auth/login",
+                                "/api/auth/forgot-password",
+                                "/api/auth/reset-password",
+                                "/api/auth/refresh-token",
+                                "/api/auth/logout"
                         ).permitAll()
                         // Public Swagger / Docs Endpoints
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Public Book viewing Endpoints
-                        .requestMatchers(HttpMethod.GET, "/books", "/books/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/books", "/api/books/{id}").permitAll()
 
                         // Users CRUD and assignment: ADMIN only
-                        .requestMatchers("/users/**").hasRole("ADMIN")
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
 
                         // All Borrows viewing: ADMIN only
-                        .requestMatchers(HttpMethod.GET, "/borrows").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/borrows").hasRole("ADMIN")
 
                         // Business resource writes (Books, Authors, Categories, Publishers): MANAGER or ADMIN
-                        .requestMatchers(HttpMethod.POST, "/books/**", "/authors/**", "/categories/**", "/publishers/**").hasAnyRole("MANAGER", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/books/**", "/authors/**", "/categories/**", "/publishers/**").hasAnyRole("MANAGER", "ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/books/**", "/authors/**", "/categories/**", "/publishers/**").hasAnyRole("MANAGER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/books/**", "/api/authors/**", "/api/categories/**", "/api/publishers/**").hasAnyRole("MANAGER", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/books/**", "/api/authors/**", "/api/categories/**", "/api/publishers/**").hasAnyRole("MANAGER", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/books/**", "/api/authors/**", "/api/categories/**", "/api/publishers/**").hasAnyRole("MANAGER", "ADMIN")
 
                         // Any other endpoint under auth, borrows, etc. requires authentication
                         .anyRequest().authenticated()

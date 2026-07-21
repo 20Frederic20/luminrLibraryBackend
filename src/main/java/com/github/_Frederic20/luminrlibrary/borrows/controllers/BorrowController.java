@@ -19,7 +19,7 @@ import java.security.Principal;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/borrows")
+@RequestMapping("/api/borrows")
 @RequiredArgsConstructor
 @Tag(name = "Borrows", description = "Endpoints for borrowing and returning books")
 public class BorrowController {

@@ -62,7 +62,7 @@ class UserControllerIT {
 
     private String obtainAccessToken(String email, String password) throws Exception {
         LoginRequest req = LoginRequest.builder().email(email).password(password).build();
-        MvcResult result = mockMvc.perform(post("/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isOk())
@@ -85,7 +85,7 @@ class UserControllerIT {
                 .isActive(true)
                 .build();
 
-        MvcResult createResult = mockMvc.perform(post("/users")
+        MvcResult createResult = mockMvc.perform(post("/api/users")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createReq)))
@@ -99,7 +99,7 @@ class UserControllerIT {
         UUID userId = UUID.fromString(wrapper.getId());
 
         // 2. Get User
-        mockMvc.perform(get("/users/" + userId)
+        mockMvc.perform(get("/api/users/" + userId)
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.firstName").value("John"));
@@ -113,7 +113,7 @@ class UserControllerIT {
                 .isActive(true)
                 .build();
 
-        mockMvc.perform(put("/users/" + userId)
+        mockMvc.perform(put("/api/users/" + userId)
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateReq)))
@@ -122,32 +122,32 @@ class UserControllerIT {
                 .andExpect(jsonPath("$.data.roles[0]").value("MANAGER"));
 
         // 4. Deactivate User
-        mockMvc.perform(put("/users/" + userId + "/deactivate")
+        mockMvc.perform(put("/api/users/" + userId + "/deactivate")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.active").value(false));
 
         // 5. Activate User
-        mockMvc.perform(put("/users/" + userId + "/activate")
+        mockMvc.perform(put("/api/users/" + userId + "/activate")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.active").value(true));
 
         // 6. Soft Delete User
-        mockMvc.perform(delete("/users/" + userId)
+        mockMvc.perform(delete("/api/users/" + userId)
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
         // 7. Get user after soft delete should fail with 404 because @SQLRestriction excludes soft deleted records
-        mockMvc.perform(get("/users/" + userId)
+        mockMvc.perform(get("/api/users/" + userId)
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void testUserCrudAccessDeniedForNonAdmin() throws Exception {
-        mockMvc.perform(get("/users")
+        mockMvc.perform(get("/api/users")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isForbidden());
     }

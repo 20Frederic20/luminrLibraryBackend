@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/roles")
+@RequestMapping("/api/roles")
 @RequiredArgsConstructor
 @Tag(name = "Roles", description = "Endpoints for managing user roles (ADMIN only)")
 @PreAuthorize("hasRole('ADMIN')")

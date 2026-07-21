@@ -80,7 +80,7 @@ class BookControllerIT {
 
     private String obtainAccessToken(String email, String password) throws Exception {
         LoginRequest req = LoginRequest.builder().email(email).password(password).build();
-        MvcResult result = mockMvc.perform(post("/auth/login")
+        MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isOk())
@@ -105,14 +105,14 @@ class BookControllerIT {
                 .authorIds(Collections.singleton(author.getId()))
                 .build();
 
-        mockMvc.perform(post("/books")
+        mockMvc.perform(post("/api/books")
                         .header("Authorization", "Bearer " + userToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createReq)))
                 .andExpect(status().isForbidden());
 
         // 2. Create Book as MANAGER -> Created
-        MvcResult createResult = mockMvc.perform(post("/books")
+        MvcResult createResult = mockMvc.perform(post("/api/books")
                         .header("Authorization", "Bearer " + managerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createReq)))
@@ -126,7 +126,7 @@ class BookControllerIT {
         UUID bookId = UUID.fromString(wrapper.getId());
 
         // 3. Get Book by ID (Public)
-        mockMvc.perform(get("/books/" + bookId))
+        mockMvc.perform(get("/api/books/" + bookId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.title").value("Dune"));
 
@@ -142,7 +142,7 @@ class BookControllerIT {
                 .authorIds(Collections.singleton(author.getId()))
                 .build();
 
-        mockMvc.perform(put("/books/" + bookId)
+        mockMvc.perform(put("/api/books/" + bookId)
                         .header("Authorization", "Bearer " + managerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateReq)))
@@ -151,7 +151,7 @@ class BookControllerIT {
                 .andExpect(jsonPath("$.data.quantity").value(15));
 
         // 5. Test Listing and Filters Combinations (Public)
-        mockMvc.perform(get("/books")
+        mockMvc.perform(get("/api/books")
                         .param("title", "Messiah")
                         .param("categoryId", category.getId().toString())
                         .param("sortBy", "title")
@@ -160,13 +160,13 @@ class BookControllerIT {
                 .andExpect(jsonPath("$.data.content[0].title").value("Dune Messiah"));
 
         // 6. Soft Delete Book as MANAGER
-        mockMvc.perform(delete("/books/" + bookId)
+        mockMvc.perform(delete("/api/books/" + bookId)
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
         // 7. Try to retrieve soft deleted book -> Not Found
-        mockMvc.perform(get("/books/" + bookId))
+        mockMvc.perform(get("/api/books/" + bookId))
                 .andExpect(status().isNotFound());
     }
 
