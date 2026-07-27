@@ -8,11 +8,14 @@ import com.github._Frederic20.luminrlibrary.auth.dtos.responses.LoginResponse;
 import com.github._Frederic20.luminrlibrary.books.entities.Book;
 import com.github._Frederic20.luminrlibrary.books.repositories.BookRepository;
 import com.github._Frederic20.luminrlibrary.borrows.dtos.requests.BorrowBookRequest;
+import com.github._Frederic20.luminrlibrary.borrows.entities.Borrow;
+import com.github._Frederic20.luminrlibrary.borrows.repositories.BorrowRepository;
 import com.github._Frederic20.luminrlibrary.categories.entities.Category;
 import com.github._Frederic20.luminrlibrary.categories.repositories.CategoryRepository;
 import com.github._Frederic20.luminrlibrary.common.responses.ApiResponse;
 import com.github._Frederic20.luminrlibrary.publishers.entities.Publisher;
 import com.github._Frederic20.luminrlibrary.publishers.repositories.PublisherRepository;
+import com.github._Frederic20.luminrlibrary.users.entities.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +28,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -51,6 +55,9 @@ class BorrowControllerIT {
 
     @Autowired
     private PublisherRepository publisherRepository;
+
+    @Autowired
+    private BorrowRepository borrowRepository;
 
     private String userToken;
     private Book book;
@@ -113,6 +120,11 @@ class BorrowControllerIT {
         LinkedHashMapWrapper wrapper = objectMapper.convertValue(apiResponse.getData(), LinkedHashMapWrapper.class);
         UUID borrowId = UUID.fromString(wrapper.getId());
 
+        // 1.b The book is due exactly three weeks after the borrow date
+        Borrow persisted = borrowRepository.findById(borrowId).orElseThrow();
+        assertThat(persisted.getExpectedReturnDate()).isEqualTo(persisted.getBorrowDate().plusWeeks(3));
+        assertThat(persisted.getReturnedAt()).isNull();
+
         // 2. Try to borrow again when availableQuantity is 0 -> BadRequest
         mockMvc.perform(post("/api/borrows")
                         .header("Authorization", "Bearer " + userToken)
@@ -135,10 +147,60 @@ class BorrowControllerIT {
                 .andExpect(jsonPath("$.data.status").value("RETURNED"))
                 .andExpect(jsonPath("$.data.returnedAt").isNotEmpty());
 
+        // 4.b The exact moment of the return is stored
+        Borrow returned = borrowRepository.findById(borrowId).orElseThrow();
+        assertThat(returned.getReturnedAt()).isNotNull();
+        assertThat(returned.getReturnedAt()).isAfterOrEqualTo(returned.getBorrowDate());
+
         // 5. Try to return again -> BadRequest
         mockMvc.perform(post("/api/borrows/" + borrowId + "/return")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testAdminCanBorrowOnBehalfOfMember() throws Exception {
+        User member = testHelper.createTestUser("member@example.com", "Password123!", "USER", true);
+        testHelper.createTestUser("admin@example.com", "Password123!", "ADMIN", true);
+        String adminToken = obtainAccessToken("admin@example.com", "Password123!");
+
+        BorrowBookRequest borrowReq = BorrowBookRequest.builder()
+                .bookId(book.getId())
+                .userId(member.getId())
+                .build();
+
+        // 1. The admin lends the book to the member
+        mockMvc.perform(post("/api/borrows")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(borrowReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.user.email").value("member@example.com"))
+                .andExpect(jsonPath("$.data.status").value("BORROWED"));
+
+        // 2. The borrow belongs to the member, not to the admin
+        mockMvc.perform(get("/api/borrows/my")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content").isEmpty());
+    }
+
+    @Test
+    void testMemberCannotBorrowOnBehalfOfAnotherUser() throws Exception {
+        User other = testHelper.createTestUser("other@example.com", "Password123!", "USER", true);
+
+        BorrowBookRequest borrowReq = BorrowBookRequest.builder()
+                .bookId(book.getId())
+                .userId(other.getId())
+                .build();
+
+        mockMvc.perform(post("/api/borrows")
+                        .header("Authorization", "Bearer " + userToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(borrowReq)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.success").value(false));
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

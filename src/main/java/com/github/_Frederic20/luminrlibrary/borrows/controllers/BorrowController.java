@@ -27,8 +27,8 @@ public class BorrowController {
     private final BorrowService borrowService;
 
     @PostMapping
-    @Operation(summary = "Borrow a book")
-    @PreAuthorize("hasRole('USER')")
+    @Operation(summary = "Borrow a book for yourself, or on behalf of a member (ADMIN / MANAGER)")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<BorrowResponse>> borrowBook(
             Principal principal,
             @Valid @RequestBody BorrowBookRequest request
@@ -36,7 +36,7 @@ public class BorrowController {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        BorrowResponse response = borrowService.borrowBook(principal.getName(), request.getBookId());
+        BorrowResponse response = borrowService.borrowBook(principal.getName(), request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(response, "Book borrowed successfully."));
     }
