@@ -1,0 +1,21 @@
+services:
+  app:
+    # Mode dev : on exécute les sources montées avec l'image Gradle officielle.
+    # Le build du Dockerfile (jar figé) est neutralisé, sinon Compose taguerait
+    # l'image construite sous le nom "gradle:9.5-jdk21" et écraserait l'image officielle.
+    build: !reset null
+    image: gradle:9.5-jdk21
+    working_dir: /app
+    environment:
+      # Le support docker-compose de Spring Boot (actif en bootRun) tenterait de
+      # lancer la CLI docker depuis le conteneur, qui ne l'a pas.
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+    volumes:
+      - .:/app
+      - gradle_cache:/home/gradle/.gradle
+    ports:
+      - "8082:8080"
+    command: ["gradle","bootRun","--no-daemon"]
+
+volumes:
+  gradle_cache:

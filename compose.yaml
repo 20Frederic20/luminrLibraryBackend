@@ -4,7 +4,7 @@ services:
     env_file:
       - .env.db
     ports:
-      - '5433:5432'
+      - '5444:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -18,7 +18,7 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - '8080:8080'
+      - '8082:8080'
     volumes:
       - .:/app
     env_file:

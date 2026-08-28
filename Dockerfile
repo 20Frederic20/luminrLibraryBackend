@@ -1,16 +1,17 @@
 # Build stage
-FROM gradle:8.5-jdk21 AS build
+FROM gradle:9.5-jdk21 AS build
 WORKDIR /app
-COPY build.gradle settings.gradle ./
-COPY gradle ./gradle
-COPY gradlew ./
-RUN chmod +x gradlew
+
+# Copie des fichiers de configuration et du code source
+COPY build.gradle.kts settings.gradle.kts ./
 COPY src ./src
-RUN ./gradlew clean bootJar --no-daemon -i  # -i pour le mode info/debug
+
+# Utilisation du binaire gradle pré-installé (évite le téléchargement réseau du wrapper)
+RUN gradle clean bootJar --no-daemon
 
 # Runtime stage
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /deploy
-COPY --from=build /app/build/libs/csdmp-*.jar /deploy/app.jar
+COPY --from=build /app/build/libs/*.jar /deploy/app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/deploy/app.jar"]
